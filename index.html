@@ -20,12 +20,19 @@
             font-weight: 600;
         }
         @media print {
+            /* Configuración estricta de página para evitar márgenes o saltos fantasma */
+            @page {
+                size: portrait;
+                margin: 8mm;
+            }
             body { 
                 background: white !important; 
                 color: black !important; 
-                font-size: 11px !important; 
+                font-size: 10px !important; 
                 margin: 0 !important;
                 padding: 0 !important;
+                -webkit-print-color-adjust: exact;
+                print-color-adjust: exact;
             }
             header, nav, .no-print, button, input, select, .tab-btn { 
                 display: none !important; 
@@ -41,22 +48,73 @@
             .print-card {
                 border: 1px solid #cbd5e1 !important;
                 background: #f8fafc !important;
-                padding: 10px !important;
-                border-radius: 6px !important;
+                padding: 4px !important;
+                border-radius: 4px !important;
             }
             table { 
                 width: 100% !important; 
-                font-size: 10px !important; 
+                font-size: 9px !important; 
                 border-collapse: collapse !important; 
             }
+            tr {
+                page-break-inside: avoid !important;
+                break-inside: avoid !important;
+            }
+            thead {
+                display: table-header-group !important;
+            }
             th, td { 
-                padding: 4px 6px !important; 
+                padding: 2px 4px !important; 
                 border: 1px solid #cbd5e1 !important; 
             }
             thead {
                 background-color: #f1f5f9 !important;
-                -webkit-print-color-adjust: exact;
-                print-color-adjust: exact;
+            }
+
+            /* CORRECCIÓN CLAVE PARA EVITAR HOJA EN BLANCO INICIAL */
+            .print-only {
+                margin: 0 !important;
+                padding: 0 0 4px 0 !important;
+                page-break-after: avoid !important;
+                break-after: avoid !important;
+                page-break-inside: avoid !important;
+                break-inside: avoid !important;
+            }
+
+            #contenedor-pendientes-empresa {
+                display: block !important;
+                page-break-before: avoid !important;
+                break-before: avoid !important;
+                margin-top: 0 !important;
+                padding-top: 0 !important;
+            }
+
+            .print-empresa-section {
+                display: block !important;
+                page-break-inside: avoid !important;
+                break-inside: avoid !important;
+                page-break-before: auto !important;
+                break-before: auto !important;
+                margin-bottom: 6px !important;
+                border: 1px solid #cbd5e1 !important;
+                box-shadow: none !important;
+            }
+
+            .print-grid-layout {
+                display: flex !important;
+                flex-direction: row !important;
+                align-items: flex-start !important;
+            }
+
+            .print-grid-tabla {
+                flex: 1 1 65% !important;
+            }
+
+            .print-grid-lateral {
+                flex: 1 1 35% !important;
+                border-left: 1px solid #cbd5e1 !important;
+                background-color: #f8fafc !important;
+                padding: 4px !important;
             }
         }
         .print-only { display: none; }
@@ -65,36 +123,36 @@
 <body class="bg-slate-50 text-slate-800 font-sans min-h-screen flex flex-col">
 
     <!-- Header Impresión PDF -->
-    <div class="print-only p-6 border-b-2 border-slate-900 mb-4 bg-white">
+    <div class="print-only border-b border-slate-900 pb-2 mb-2 bg-white">
         <div class="flex justify-between items-start">
             <div>
-                <h1 class="text-2xl font-black text-slate-900 tracking-tight">SISTEMA INTEGRAL DE GESTIÓN DE PAGOS</h1>
-                <p class="text-sm font-semibold text-blue-800 uppercase tracking-wide mt-1">Reporte de Control de Cheques y Obligaciones</p>
-                <p class="text-xs text-slate-600 mt-2">Filtro Aplicado: <span id="print-filtro-info" class="font-bold text-slate-900">Todos los registros</span></p>
+                <h1 class="text-base font-black text-slate-900 tracking-tight">SISTEMA INTEGRAL DE GESTIÓN DE PAGOS</h1>
+                <p class="text-[10px] font-semibold text-blue-800 uppercase tracking-wide">Reporte de Cheques Pendientes por Empresa</p>
+                <p class="text-[9px] text-slate-600">Filtro: <span id="print-filtro-info" class="font-bold text-slate-900">Todos los registros</span></p>
             </div>
-            <div class="text-right text-xs text-slate-600 space-y-1">
-                <p class="font-semibold text-slate-800">Fecha de Emisión: <span id="print-fecha-hoy" class="font-normal"></span></p>
+            <div class="text-right text-[9px] text-slate-600 space-y-0.5">
+                <p class="font-semibold text-slate-800">Emisión: <span id="print-fecha-hoy" class="font-normal"></span></p>
                 <p id="print-empresa-filtro" class="text-slate-700 font-semibold"></p>
             </div>
         </div>
 
         <!-- Resumen Métricas Impresas -->
-        <div class="grid grid-cols-4 gap-3 mt-4 text-center">
+        <div class="grid grid-cols-4 gap-1.5 mt-2 text-center">
             <div class="print-card">
-                <p class="text-[10px] text-slate-500 uppercase font-bold">Monto Total Filtrado</p>
-                <p id="print-stat-monto-total" class="text-sm font-black text-slate-900">$0,00</p>
+                <p class="text-[7px] text-slate-500 uppercase font-bold">Monto Total</p>
+                <p id="print-stat-monto-total" class="text-[10px] font-black text-slate-900">$0,00</p>
             </div>
             <div class="print-card">
-                <p class="text-[10px] text-slate-500 uppercase font-bold">Total Registros</p>
-                <p id="print-stat-cant-total" class="text-sm font-black text-slate-900">0</p>
+                <p class="text-[7px] text-slate-500 uppercase font-bold">Total Reg.</p>
+                <p id="print-stat-cant-total" class="text-[10px] font-black text-slate-900">0</p>
             </div>
             <div class="print-card">
-                <p class="text-[10px] text-slate-500 uppercase font-bold">Monto Entró (SI)</p>
-                <p id="print-stat-monto-entro" class="text-sm font-black text-emerald-800">$0,00</p>
+                <p class="text-[7px] text-slate-500 uppercase font-bold">Entró (SI)</p>
+                <p id="print-stat-monto-entro" class="text-[10px] font-black text-emerald-800">$0,00</p>
             </div>
             <div class="print-card">
-                <p class="text-[10px] text-slate-500 uppercase font-bold">Monto Pendientes (NO)</p>
-                <p id="print-stat-monto-pendiente" class="text-sm font-black text-amber-800">$0,00</p>
+                <p class="text-[7px] text-slate-500 uppercase font-bold">Pendientes (NO)</p>
+                <p id="print-stat-monto-pendiente" class="text-[10px] font-black text-amber-800">$0,00</p>
             </div>
         </div>
     </div>
@@ -312,6 +370,9 @@
             <button onclick="switchTab('registros')" id="tab-registros" class="tab-btn px-6 py-3 font-medium text-slate-600 hover:text-blue-600 flex items-center gap-2 active-tab">
                 <i class="fa-solid fa-list-check"></i> Listado Detallado
             </button>
+            <button onclick="switchTab('pendientes_empresa')" id="tab-pendientes_empresa" class="tab-btn px-6 py-3 font-medium text-slate-600 hover:text-blue-600 flex items-center gap-2">
+                <i class="fa-solid fa-building-columns"></i> Cheques Pendientes por Empresa (Meses)
+            </button>
             <button onclick="switchTab('dashboard')" id="tab-dashboard" class="tab-btn px-6 py-3 font-medium text-slate-600 hover:text-blue-600 flex items-center gap-2">
                 <i class="fa-solid fa-chart-column"></i> Resumen Por Mes y Año
             </button>
@@ -349,6 +410,19 @@
                         <button id="btn-next" onclick="cambiarPagina(1)" class="px-3 py-1.5 border border-slate-300 rounded-lg text-sm bg-white hover:bg-slate-50 disabled:opacity-50">Siguiente</button>
                     </div>
                 </div>
+            </div>
+        </div>
+
+        <!-- Vista Pendientes por Empresa con Sumas por Mes -->
+        <div id="view-pendientes_empresa" class="hidden space-y-4">
+            <div class="bg-white p-5 rounded-xl shadow-sm border border-slate-200 mb-4 flex justify-between items-center flex-wrap gap-3 no-print">
+                <div>
+                    <h3 class="text-lg font-bold text-slate-900"><i class="fa-solid fa-building-columns text-indigo-600"></i> Cheques Pendientes por Empresa</h3>
+                    <p class="text-xs text-slate-500">Listado de obligaciones pendientes agrupadas por empresa con sumatoria lateral desglosada por mes de vencimiento.</p>
+                </div>
+            </div>
+            <div id="contenedor-pendientes-empresa" class="space-y-4">
+                <!-- Se inyecta dinámicamente -->
             </div>
         </div>
 
@@ -868,6 +942,12 @@
             return fechaISO;
         }
 
+        const nombresMeses = {
+            "01": "Enero", "02": "Febrero", "03": "Marzo", "04": "Abril",
+            "05": "Mayo", "06": "Junio", "07": "Julio", "08": "Agosto",
+            "09": "Septiembre", "10": "Octubre", "11": "Noviembre", "12": "Diciembre"
+        };
+
         function mostrarToast(titulo, descripcion) {
             const toast = document.getElementById('toast-guardado');
             if (!toast) return;
@@ -914,7 +994,6 @@
             actualizarSelectAnios();
             actualizarDatalistProveedores();
             
-            // Si el modal está cerrado, actualizamos la lista manteniendo cualquier valor seleccionado de fondo
             const modal = document.getElementById('modal-nuevo');
             if (modal && modal.classList.contains('hidden')) {
                 actualizarOpcionesEmpresaModal();
@@ -958,11 +1037,6 @@
             const select = document.getElementById('nuevo-empresa');
             if (!select) return;
             
-            // Prioridad de selección:
-            // 1. Parámetro explícito pasado a la función (si existe)
-            // 2. Valor actual seleccionado manualmente por el usuario en el select
-            // 3. Valor del filtro de empresa activo en la pantalla principal
-            // 4. Default "MARCELO VELASCO"
             const valorExistenteModal = select.value ? select.value.toUpperCase() : '';
             const filtroEmpresaActivo = document.getElementById('filter-empresa')?.value ? document.getElementById('filter-empresa').value.toUpperCase() : '';
             
@@ -974,7 +1048,6 @@
             
             select.innerHTML = empresasTotales.map(emp => `<option value="${emp}">${emp}</option>`).join('');
             
-            // Asignación segura del valor que el usuario eligió o filtró
             if (empresasTotales.includes(valorAEstablecer)) {
                 select.value = valorAEstablecer;
             } else {
@@ -1052,13 +1125,19 @@
         window.switchTab = function(tab) {
             document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active-tab'));
             document.getElementById(`tab-${tab}`).classList.add('active-tab');
-            if (tab === 'dashboard') {
-                document.getElementById('view-dashboard').classList.remove('hidden');
-                document.getElementById('view-registros').classList.add('hidden');
-                renderChartsAndAggregates();
-            } else {
-                document.getElementById('view-dashboard').classList.add('hidden');
+            
+            document.getElementById('view-registros').classList.add('hidden');
+            document.getElementById('view-pendientes_empresa').classList.add('hidden');
+            document.getElementById('view-dashboard').classList.add('hidden');
+
+            if (tab === 'registros') {
                 document.getElementById('view-registros').classList.remove('hidden');
+            } else if (tab === 'pendientes_empresa') {
+                document.getElementById('view-pendientes_empresa').classList.remove('hidden');
+                renderPendientesPorEmpresa();
+            } else if (tab === 'dashboard') {
+                document.getElementById('view-dashboard').classList.remove('hidden');
+                renderChartsAndAggregates();
             }
         };
 
@@ -1133,6 +1212,9 @@
             actualizarMetricas(fechaDesde, fechaHasta, anio, mes, empresa);
             renderTabla();
             
+            if (!document.getElementById('view-pendientes_empresa').classList.contains('hidden')) {
+                renderPendientesPorEmpresa();
+            }
             if (!document.getElementById('view-dashboard').classList.contains('hidden')) {
                 renderChartsAndAggregates();
             }
@@ -1209,6 +1291,115 @@
                     </td>
                 </tr>
             `}).join('');
+        }
+
+        // RENDERIZADO DE CHEQUES PENDIENTES POR EMPRESA CON SUMAS LATERALES POR MES
+        function renderPendientesPorEmpresa() {
+            const container = document.getElementById('contenedor-pendientes-empresa');
+            
+            // Filtrar únicamente los que NO entraron (pendientes u otros estados distintos de 'entró')
+            const pendientes = filteredData.filter(d => (d.estado || '').toLowerCase() !== 'entró');
+
+            if (pendientes.length === 0) {
+                container.innerHTML = `<div class="bg-white p-8 rounded-xl shadow-sm border border-slate-200 text-center text-slate-400 font-medium">No hay cheques o registros pendientes según los filtros actuales.</div>`;
+                return;
+            }
+
+            // Agrupar por empresa
+            const porEmpresa = {};
+            pendientes.forEach(item => {
+                const emp = item.empresa || 'SIN EMPRESA';
+                if (!porEmpresa[emp]) porEmpresa[emp] = [];
+                porEmpresa[emp].push(item);
+            });
+
+            container.innerHTML = Object.keys(porEmpresa).sort().map(empresa => {
+                const itemsEmpresa = porEmpresa[empresa];
+                
+                // Agrupar por mes (YYYY-MM) dentro de la empresa
+                const porMes = {};
+                itemsEmpresa.forEach(item => {
+                    let mesKey = "Sin Fecha";
+                    if (item.fechaVencimiento && item.fechaVencimiento.includes('-')) {
+                        const parts = item.fechaVencimiento.split('-');
+                        mesKey = `${parts[0]}-${parts[1]}`; // YYYY-MM
+                    }
+                    if (!porMes[mesKey]) porMes[mesKey] = { items: [], total: 0 };
+                    porMes[mesKey].items.push(item);
+                    porMes[mesKey].total += item.monto;
+                });
+
+                const mesesOrdenados = Object.keys(porMes).sort();
+                const totalEmpresa = itemsEmpresa.reduce((acc, curr) => acc + curr.monto, 0);
+
+                return `
+                <div class="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden print-empresa-section">
+                    <div class="bg-slate-900 text-white px-4 py-2 flex justify-between items-center">
+                        <h4 class="font-bold text-sm tracking-wide"><i class="fa-solid fa-building text-blue-400 mr-2"></i> ${empresa}</h4>
+                        <span class="text-xs font-mono bg-blue-600/30 border border-blue-400/40 px-3 py-0.5 rounded-full text-blue-200 font-bold">Total Pendiente: ${formatCurrency(totalEmpresa)}</span>
+                    </div>
+                    <div class="grid grid-cols-1 xl:grid-cols-3 gap-0 divide-y xl:divide-y-0 xl:divide-x divide-slate-200 print-grid-layout">
+                        <!-- Tabla de Cheques Pendientes -->
+                        <div class="xl:col-span-2 overflow-x-auto print-grid-tabla">
+                            <table class="w-full text-sm text-left text-slate-600">
+                                <thead class="text-xs uppercase bg-slate-50 text-slate-700 font-bold border-b border-slate-200">
+                                    <tr>
+                                        <th class="px-3 py-1.5">N° Cheque/Ref</th>
+                                        <th class="px-3 py-1.5">Proveedor</th>
+                                        <th class="px-3 py-1.5 text-right">Monto ($)</th>
+                                        <th class="px-3 py-1.5">Vencimiento</th>
+                                        <th class="px-3 py-1.5">Estado</th>
+                                    </tr>
+                                </thead>
+                                <tbody class="divide-y divide-slate-100">
+                                    ${itemsEmpresa.map(item => `
+                                        <tr class="hover:bg-slate-50">
+                                            <td class="px-3 py-1.5 font-mono text-xs text-blue-700 font-bold">${item.numero}</td>
+                                            <td class="px-3 py-1.5 font-medium text-slate-700">${item.proveedor}</td>
+                                            <td class="px-3 py-1.5 text-right font-bold text-slate-900">${formatCurrency(item.monto)}</td>
+                                            <td class="px-3 py-1.5 text-xs font-semibold text-slate-600">${formatearFechaDMY(item.fechaVencimiento)}</td>
+                                            <td class="px-3 py-1.5 text-xs"><span class="px-2 py-0.5 rounded-full font-bold bg-amber-100 text-amber-800">${item.estado}</span></td>
+                                        </tr>
+                                    `).join('')}
+                                </tbody>
+                            </table>
+                        </div>
+
+                        <!-- Panel Lateral: Sumas por Mes -->
+                        <div class="bg-slate-50 p-2.5 flex flex-col justify-between space-y-2 print-grid-lateral">
+                            <div>
+                                <h5 class="text-[10px] font-extrabold text-slate-700 uppercase tracking-wider mb-1.5 flex items-center gap-1.5">
+                                    <i class="fa-solid fa-calendar-days text-indigo-600"></i> Sumatoria por Mes
+                                </h5>
+                                <div class="space-y-1">
+                                    ${mesesOrdenados.map(mesKey => {
+                                        const dataMes = porMes[mesKey];
+                                        let nombreMesFormateado = mesKey;
+                                        if (mesKey.includes('-')) {
+                                            const [anio, numMes] = mesKey.split('-');
+                                            nombreMesFormateado = `${nombresMeses[numMes] || numMes} ${anio}`;
+                                        }
+                                        return `
+                                            <div class="bg-white p-1.5 rounded border border-slate-200 flex justify-between items-center shadow-xs">
+                                                <div>
+                                                    <p class="text-[11px] font-bold text-slate-800">${nombreMesFormateado}</p>
+                                                    <p class="text-[9px] text-slate-500">${dataMes.items.length} cheque(s)</p>
+                                                </div>
+                                                <span class="text-[11px] font-black text-indigo-900 bg-indigo-50 border border-indigo-100 px-1.5 py-0.5 rounded">${formatCurrency(dataMes.total)}</span>
+                                            </div>
+                                        `;
+                                    }).join('')}
+                                </div>
+                            </div>
+                            <div class="pt-1.5 border-t border-slate-200 text-right">
+                                <span class="text-[9px] text-slate-500 font-semibold">Acumulado Empresa: </span>
+                                <span class="text-[11px] font-black text-slate-900 ml-1">${formatCurrency(totalEmpresa)}</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                `;
+            }).join('');
         }
 
         window.cambiarPagina = function(delta) {
