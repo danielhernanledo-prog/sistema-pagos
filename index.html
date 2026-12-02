@@ -158,6 +158,17 @@
         </div>
     </div>
 
+    <!-- Sumatoria Mensual General en Reporte PDF (Cheques NO / Otros / Pendientes) -->
+    <div id="print-resumen-mensual-general" class="print-only border border-slate-300 rounded bg-slate-50 p-2 mb-2">
+        <div class="flex justify-between items-center mb-1.5">
+            <span class="text-[9px] font-extrabold text-slate-800 uppercase tracking-wide">
+                <i class="fa-solid fa-calendar-days text-indigo-700 mr-1"></i> Sumatoria Mensual General del Reporte (NO / Otros / Pendientes)
+            </span>
+            <span id="print-mensual-general-total" class="text-[9px] font-black text-indigo-950"></span>
+        </div>
+        <div id="print-mensual-general-grid" class="grid grid-cols-3 sm:grid-cols-4 gap-1.5"></div>
+    </div>
+
     <!-- Header / Navbar Principal -->
     <header class="bg-slate-900 text-white shadow-md no-print">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex flex-col md:flex-row justify-between items-center gap-4">
@@ -1280,6 +1291,49 @@
             document.getElementById('print-stat-monto-entro').innerText = formatCurrency(entroData.reduce((a, b) => a + b.monto, 0));
             document.getElementById('print-stat-monto-pendiente').innerText = formatCurrency(noEntroData.reduce((a, b) => a + b.monto, 0));
             document.getElementById('print-empresa-filtro').innerText = empresaSel ? `Empresa: ${empresaSel}` : 'Empresas: Todas';
+
+            // Sumatoria mensual general de cheques NO / Otros / Pendientes en el reporte
+            const mesesGeneralMap = {};
+            noEntroData.forEach(item => {
+                let mesKey = "Sin Fecha";
+                if (item.fechaVencimiento && item.fechaVencimiento.includes('-')) {
+                    const parts = item.fechaVencimiento.split('-');
+                    if (parts.length >= 2) mesKey = `${parts[0]}-${parts[1]}`;
+                }
+                if (!mesesGeneralMap[mesKey]) mesesGeneralMap[mesKey] = { count: 0, monto: 0 };
+                mesesGeneralMap[mesKey].count++;
+                mesesGeneralMap[mesKey].monto += item.monto;
+            });
+
+            const mesesGeneralOrdenados = Object.keys(mesesGeneralMap).sort();
+            const totalPendientesGeneral = noEntroData.reduce((a, b) => a + b.monto, 0);
+            const gridMensual = document.getElementById('print-mensual-general-grid');
+            const totalMensualEl = document.getElementById('print-mensual-general-total');
+
+            if (gridMensual && totalMensualEl) {
+                totalMensualEl.innerText = `Total Pendientes: ${formatCurrency(totalPendientesGeneral)} (${noEntroData.length} reg.)`;
+                if (mesesGeneralOrdenados.length === 0) {
+                    gridMensual.innerHTML = `<div class="col-span-full text-[9px] text-slate-500 text-center py-1">Sin registros pendientes (NO / Otros) en el filtro actual.</div>`;
+                } else {
+                    gridMensual.innerHTML = mesesGeneralOrdenados.map(mesKey => {
+                        const info = mesesGeneralMap[mesKey];
+                        let etiquetaMes = mesKey;
+                        if (mesKey.includes('-')) {
+                            const [anio, numMes] = mesKey.split('-');
+                            etiquetaMes = `${nombresMeses[numMes] || numMes} ${anio}`;
+                        }
+                        return `
+                            <div class="bg-white border border-slate-200 rounded px-1.5 py-1 flex justify-between items-center">
+                                <div>
+                                    <p class="text-[9px] font-bold text-slate-800 leading-tight">${etiquetaMes}</p>
+                                    <p class="text-[7.5px] text-slate-500 leading-tight">${info.count} cheque(s)</p>
+                                </div>
+                                <span class="text-[9px] font-black text-indigo-950 bg-indigo-50 border border-indigo-100 px-1.5 py-0.5 rounded">${formatCurrency(info.monto)}</span>
+                            </div>
+                        `;
+                    }).join('');
+                }
+            }
         }
 
         function renderTabla() {
