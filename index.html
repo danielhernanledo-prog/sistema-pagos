@@ -91,30 +91,31 @@
 
             .print-empresa-section {
                 display: block !important;
-                page-break-inside: avoid !important;
-                break-inside: avoid !important;
+                page-break-inside: auto !important;
+                break-inside: auto !important;
                 page-break-before: auto !important;
                 break-before: auto !important;
-                margin-bottom: 6px !important;
+                margin-bottom: 8px !important;
                 border: 1px solid #cbd5e1 !important;
                 box-shadow: none !important;
             }
 
             .print-grid-layout {
-                display: flex !important;
-                flex-direction: row !important;
-                align-items: flex-start !important;
+                display: block !important;
             }
 
             .print-grid-tabla {
-                flex: 1 1 65% !important;
+                width: 100% !important;
             }
 
             .print-grid-lateral {
-                flex: 1 1 35% !important;
-                border-left: 1px solid #cbd5e1 !important;
+                width: 100% !important;
+                border-top: 1px solid #cbd5e1 !important;
+                border-left: none !important;
                 background-color: #f8fafc !important;
                 padding: 4px !important;
+                page-break-inside: avoid !important;
+                break-inside: avoid !important;
             }
         }
         .print-only { display: none; }
@@ -657,7 +658,7 @@
             actualizarYPreservar();
         }
 
-       // SINCRONIZACIÓN GITHUB GIST NUBE (Blinda contra borrados y usa autenticación robusta)
+        // SINCRONIZACIÓN GITHUB GIST NUBE (Blinda contra borrados y usa autenticación robusta)
         async function subirACloud() {
             if (!cloudConfig.binId || !cloudConfig.apiKey) return;
 
@@ -987,7 +988,38 @@
             window.aplicarFiltros(true);
         };
 
-        window.imprimirReporte = function() { window.print(); };
+        // CORRECCIÓN DE IMPRESIÓN: Muestra todos los registros filtrados sin el límite de paginación
+        window.imprimirReporte = function() {
+            const tbody = document.getElementById('tabla-cheques-body');
+            const vistaRegistrosVisible = !document.getElementById('view-registros').classList.contains('hidden');
+
+            if (vistaRegistrosVisible && filteredData.length > itemsPerPage) {
+                tbody.innerHTML = filteredData.map(item => {
+                    const esEntro = (item.estado || '').toLowerCase() === 'entró';
+                    return `
+                    <tr class="border-b border-slate-100">
+                        <td class="px-3 py-2 text-xs text-slate-400">#${item.id}</td>
+                        <td class="px-4 py-2 font-bold text-slate-800">${item.empresa}</td>
+                        <td class="px-4 py-2 font-mono text-xs text-blue-700 font-semibold">${item.numero}</td>
+                        <td class="px-4 py-2 font-medium text-slate-700">${item.proveedor}</td>
+                        <td class="px-4 py-2 text-right font-bold text-slate-900">${formatCurrency(item.monto)}</td>
+                        <td class="px-4 py-2 text-xs font-semibold text-slate-700">${formatearFechaDMY(item.fechaVencimiento)}</td>
+                        <td class="px-4 py-2 text-center">
+                            <span class="inline-block px-2 py-0.5 text-xs font-extrabold rounded-full ${esEntro ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800'}">
+                                ${esEntro ? 'SI' : 'NO'}
+                            </span>
+                        </td>
+                        <td class="px-4 py-2 text-xs text-slate-500">${item.estado}</td>
+                    </tr>`;
+                }).join('');
+            }
+
+            window.print();
+
+            if (vistaRegistrosVisible) {
+                renderTabla();
+            }
+        };
 
         function actualizarYPreservar() {
             actualizarSelectEmpresas();
